@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ESPARTANOS GAMING PS3 </title>
+  <link rel="icon" href="img/Kratos.ico" />
+  <style>
+    :root{ --bg:#0b0f17; --card:#0f1720; --accent:#06b6d4; --muted:#9aa4b2; --glass: rgba(255,255,255,0.03); }
+    *{ box-sizing:border-box }
+    body{ margin:0; font-family:Inter, system-ui, Arial, sans-serif; background:linear-gradient(180deg,#05060a 0%, #0b1120 100%); color:#e6eef6; }
+    header{ padding:20px; display:flex; gap:20px; align-items:center; justify-content:space-between; background:linear-gradient(90deg, rgba(255,255,255,0.02), transparent); backdrop-filter: blur(6px); }
+    .brand{ display:flex; gap:12px; align-items:center }
+    .logo{ width:56px; height:56px; border-radius:10px; background:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; color:#032; font-size:18px }
+    h1{ margin:0; font-size:20px }
+    .subtitle{ color:var(--muted); font-size:13px }
+
+    main{ padding:18px; max-width:1100px; margin:18px auto }
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px }
+
+    .station{ background:var(--card); border-radius:12px; padding:14px; box-shadow: 0 6px 18px rgba(2,6,23,0.6); display:flex; flex-direction:column; gap:10px }
+    .toprow{ display:flex; justify-content:space-between; align-items:center }
+    .badge{ background:var(--glass); padding:6px 10px; border-radius:999px; font-weight:600 }
+    .console{ font-size:13px; color:var(--muted) }
+    .status{ font-weight:700 }
+    .available{ color:#7ee787 }
+    .busy{ color:#ff8b8b }
+
+    .controls{ display:flex; gap:8px; flex-wrap:wrap }
+    button{ padding:8px 10px; border-radius:8px; border:0; cursor:pointer; font-weight:700 }
+    .btn-start{ background:linear-gradient(90deg,var(--accent), #0891b2); color:#001219 }
+    .btn-stop{ background:#ff6b6b; color:#150203 }
+    .btn-reserve{ background:#e2e8f0; color:#04293a }
+
+    .timer{ font-family:monospace; font-size:16px; color:var(--muted) }
+    .remaining{ font-family:monospace; font-size:16px; color:#7ee787 }
+
+    .panel{ margin-top:18px; padding:12px; background:rgba(255,255,255,0.02); border-radius:10px }
+    label{ display:block; font-size:13px; color:var(--muted); margin-bottom:6px }
+    input[type=number]{ width:120px; padding:8px; border-radius:8px; border:0; background:#0b131d; color:#e6eef6 }
+
+    footer{ max-width:1100px; margin:18px auto; color:var(--muted); font-size:13px }
+
+    @media (max-width:520px){ header{ padding:12px } .logo{ width:44px; height:44px } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">PS3</div>
+      <div>
+        <h1>ESPARTANOS GAMING PS3 </h1>
+        <div class="subtitle">Consolas: PlayStation 3 · Mesas 1 a 4 · Experiencia justa y cómoda</div>
+      </div>
+    </div>
+    <div>
+      <div style="text-align:right">
+        <div style="font-weight:700">Precio por hora</div>
+        <div style="display:flex; gap:8px; align-items:center; justify-content:flex-end">
+          <input id="priceHour" type="number" value="3000" min="500" />
+          <div style="color:var(--muted); font-size:13px">COP / hora (editable)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px">
+        <h2 style="margin:0">Mesas y Consolas</h2>
+        <div style="color:var(--muted); font-size:14px">Elige una mesa e ingresa cuánto dinero tiene el cliente para calcular su tiempo de juego.</div>
+      </div>
+
+      <div class="grid" id="stations"></div>
+
+      <div class="panel" style="margin-top:16px">
+        <strong>Reglas rápidas para una experiencia justa</strong>
+        <ul style="margin:8px 0 0 18px; color:var(--muted)">
+          <li>Tiempo calculado según el dinero ingresado.</li>
+          <li>El cliente siempre juega el tiempo completo que pagó.</li>
+          <li>Respeta turnos: máximo 2 horas seguidas si hay fila de espera.</li>
+          <li>No se permite comida que dañe el equipo.</li>
+        </ul>
+      </div>
+
+      <div class="panel" style="margin-top:12px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap">
+        <div>
+          <strong>Resumen administrativo</strong>
+          <div style="color:var(--muted); margin-top:6px">Mesas ocupadas: <span id="occupiedCount">0</span> · Recaudado hoy: <span id="collected">COP 0</span></div>
+        </div>
+        <div style="color:var(--muted); font-size:13px">Esta página simula el control justo de sesiones según el dinero disponible.</div>
+      </div>
+
+    </section>
+  </main>
+
+  <template id="stationTpl">
+    <div class="station">
+      <div class="toprow">
+        <div style="display:flex; gap:10px; align-items:center">
+          <div class="badge">Mesa <span class="mesa-num"></span></div>
+          <div class="console">Consola: PlayStation 3</div>
+        </div>
+        <div class="status available">Disponible</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <label>Dinero del cliente (COP): <input type="number" class="moneyInput" value="0" min="0" /></label>
+        <div>Tiempo permitido: <span class="timeAllowed">0h 0m</span></div>
+        <div class="timer">Tiempo jugado: 00:00:00</div>
+        <div class="remaining">Tiempo restante: 00:00:00</div>
+        <div style="font-size:13px; color:var(--muted);">Costo actual: <span class="cost">COP 0</span></div>
+        <div class="controls">
+          <button class="btn-start">Iniciar</button>
+          <button class="btn-stop" style="display:none">Detener</button>
+          <button class="btn-reserve">Reservar</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const stationsContainer = document.getElementById('stations');
+    const tpl = document.getElementById('stationTpl').content;
+    const stations = [];
+
+    for(let i=1;i<=4;i++){
+      const node = document.importNode(tpl,true);
+      node.querySelector('.mesa-num').textContent = i;
+      const stationElem = node.querySelector('.station');
+      stationsContainer.appendChild(node);
+
+      const station = {
+        id: i,
+        element: stationElem,
+        statusEl: stationElem.querySelector('.status'),
+        timerEl: stationElem.querySelector('.timer'),
+        remainingEl: stationElem.querySelector('.remaining'),
+        costEl: stationElem.querySelector('.cost'),
+        timeAllowedEl: stationElem.querySelector('.timeAllowed'),
+        moneyInput: stationElem.querySelector('.moneyInput'),
+        btnStart: stationElem.querySelector('.btn-start'),
+        btnStop: stationElem.querySelector('.btn-stop'),
+        btnReserve: stationElem.querySelector('.btn-reserve'),
+        running: false,
+        startTs: null,
+        interval: null,
+        allowedMs: 0
+      };
+
+      station.moneyInput.addEventListener('input', ()=>{
+        const priceHour = Number(document.getElementById('priceHour').value) || 0;
+        const money = Number(station.moneyInput.value) || 0;
+        const hours = money / priceHour;
+        const ms = hours * 3600000;
+        station.allowedMs = ms;
+        const hh = Math.floor(ms/3600000);
+        const mm = Math.floor((ms%3600000)/60000);
+        station.timeAllowedEl.textContent = `${hh}h ${mm}m`;
+        station.remainingEl.textContent = `Tiempo restante: ${hh.toString().padStart(2,'0')}:${mm.toString().padStart(2,'0')}:00`;
+      });
+
+      station.btnStart.addEventListener('click', ()=> startSession(station));
+      station.btnStop.addEventListener('click', ()=> stopSession(station));
+      station.btnReserve.addEventListener('click', ()=> reserveStation(station));
+
+      stations.push(station);
+    }
+
+    function formatTime(ms){
+      const s = Math.floor(ms/1000);
+      const hh = String(Math.floor(s/3600)).padStart(2,'0');
+      const mm = String(Math.floor((s%3600)/60)).padStart(2,'0');
+      const ss = String(s%60).padStart(2,'0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function money(v){ return 'COP ' + Number(v).toLocaleString('es-CO'); }
+
+    function updateAdminStats(){
+      const occupied = stations.filter(s=>s.running).length;
+      document.getElementById('occupiedCount').textContent = occupied;
+    }
+
+    function startSession(station){
+  if(station.running) return;
+  if(station.allowedMs <= 0){ 
+    alert('Por favor ingrese el dinero del cliente primero.'); 
+    return; 
+  }
+
+  station.running = true;
+  station.startTs = Date.now();
+  station.statusEl.textContent = 'En uso';
+  station.statusEl.classList.remove('available');
+  station.statusEl.classList.add('busy');
+  station.btnStart.style.display = 'none';
+  station.btnStop.style.display = 'inline-block';
+  station.btnReserve.disabled = true;
+
+  station.interval = setInterval(()=>{
+    const elapsed = Date.now() - station.startTs;
+    const remaining = station.allowedMs - elapsed;
+
+    // Cronómetro en tiempo real
+    station.timerEl.textContent = `Tiempo jugado: ${formatTime(elapsed)}`;
+    station.remainingEl.textContent = `Tiempo restante: ${formatTime(Math.max(0,remaining))}`;
+
+    station.costEl.textContent = money(Math.round((elapsed/3600000) * (Number(document.getElementById('priceHour').value)||0)));
+
+    // Cuando se acaba el tiempo
+    if(remaining <= 0){
+      stopSession(station);
+      alert(`El tiempo pagado del cliente en la Mesa ${station.id} ha terminado.`);
+      speakMessage(`El tiempo de juego en la Mesa ${station.id} ha terminado.`); // 🔊 AVISO POR VOZ
+    }
+  }, 1000);
+
+  updateAdminStats();
+}
+
+// Función de voz
+function speakMessage(message) {
+  const utterance = new SpeechSynthesisUtterance(message);
+  utterance.lang = "es-ES"; // Español neutro
+  speechSynthesis.speak(utterance);
+}
+
+
+if(remaining <= 0){
+  stopSession(station);
+  alert(`El tiempo pagado del cliente en la Mesa ${station.id} ha terminado.`);
+  speakMessage(`El tiempo de juego en la Mesa ${station.id} ha terminado.`);
+}
+
+
+  </script>
+</body>
+</html>
